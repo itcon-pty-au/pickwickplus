@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Player chrome chip (quality, chapter): same dark pill the Compose
+     SkipNotice uses, plus a white ring when a D-pad remote focuses it —
+     the View-world twin of Modifier.dpadFocusHighlight. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <solid android:color="#D9000000" />
+            <stroke android:width="2dp" android:color="#FFFFFFFF" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#CC000000" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
+</selector>

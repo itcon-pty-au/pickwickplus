@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Media3's network wake mode: playback must not be starved by doze while
+         holding CPU/Wi-Fi. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Background audio: the foreground service is what keeps the process (and
+         so the sound) alive with the screen off, and its notification is the
+         lock-screen pause button. POST_NOTIFICATIONS is requested at first
+         playback on API 33+ — without it the service runs but shows nothing. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Offline downloads: a dataSync foreground service keeps a download
+         alive when the app leaves the screen mid-save. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Google TV: phone/tablet stay primary, but neither leanback nor a
+         touchscreen may be *required*, or the TV Play/launcher filters the
+         app out entirely. -->
+    <uses-feature
+        android:name="android.software.leanback"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.touchscreen"
+        android:required="false" />
+
+    <application
+        android:name=".PickwickPlusApp"
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:banner="@drawable/tv_banner"
+        android:theme="@style/Theme.PickwickPlus"
+        android:allowBackup="true"
+        android:supportsRtl="true"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules">
+
+        <!-- singleTop, NOT singleTask: a singleTask launch (what the launcher
+             icon sends) clears every activity above it in the task, which
+             destroyed a background-playing PlayerActivity — reopening the app
+             mid-listen silently killed playback. singleTop still avoids
+             duplicate MainActivity instances but leaves the stack alone. -->
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <!-- Same filter serves both launchers; a sideloaded app has no
+                     Play-listing reason to split them. -->
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- configChanges: rotation must not tear down playback — Compose
+             relayouts on the new size by itself.
+             Exported for the link/share filters below: a YouTube link tapped
+             or shared anywhere lands straight in the ad-free player. -->
+        <activity
+            android:name=".ui.PlayerActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|density|uiMode">
+            <!-- Watch-page links. Path filters apply across every host in the
+                 filter, so youtu.be (whose path IS the video id) gets its own
+                 filter below. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="www.youtube.com" />
+                <data android:host="m.youtube.com" />
+                <data android:host="youtube.com" />
+                <data android:pathPrefix="/watch" />
+                <data android:pathPrefix="/shorts/" />
+                <data android:pathPrefix="/live/" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="youtu.be" />
+            </intent-filter>
+            <!-- The share sheet: YouTube's own Share sends text/plain with the
+                 URL inside a message. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".ui.ListenService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+
+        <!-- Android Auto: the car binds here for the browse tree and audio
+             playback (CarService owns its own player — with the phone locked
+             in a pocket there is no activity to hand one over). Exported with
+             the browser intent filter is what makes the app appear on the head
+             unit at all; media3 answers both its own and the legacy
+             MediaBrowserService action. -->
+        <service
+            android:name=".ui.CarService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaLibraryService" />
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+
+        <!-- Auto's capability declaration: media only (audio). Sideloaded
+             builds additionally need Android Auto's developer setting
+             "Unknown sources" once per phone. -->
+        <meta-data
+            android:name="com.google.android.gms.car.application"
+            android:resource="@xml/automotive_app_desc" />
+
+        <service
+            android:name=".ui.DownloadService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+    </application>
+</manifest>

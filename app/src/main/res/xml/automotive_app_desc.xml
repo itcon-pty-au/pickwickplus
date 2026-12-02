@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Declares to Android Auto what this app offers on the car screen: media
+     (audio) only. Referenced from the manifest's com.google.android.gms.car
+     meta-data; without it Auto never lists the app. -->
+<automotiveApp>
+    <uses name="media" />
+</automotiveApp>

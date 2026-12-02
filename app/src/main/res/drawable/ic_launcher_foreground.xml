@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive-icon foreground: a plain white play triangle (user decision
+     2026-08-28: no "+"), optically centred — the centroid sits a touch right
+     of geometric centre, which is what makes a triangle look centred. Kept
+     inside the 66dp safe zone (21..87 on a 108 viewport) so no launcher mask
+     clips it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M42,31 L80,54 L42,77 Z" />
+</vector>

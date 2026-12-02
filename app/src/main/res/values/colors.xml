@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The app's dark teal-blue (user decision 2026-08-28) — also
+         primaryContainer in Theme.kt, so logo and accent stay one colour. -->
+    <color name="ic_launcher_background">#0F5E6E</color>
+</resources>
